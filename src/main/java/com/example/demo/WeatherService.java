@@ -95,7 +95,12 @@ public class WeatherService {
 
         // 4. Call Meteoblue API
         try {
-            String meteoblueUrl = String.format("https://my.meteoblue.com/packages/basic-day?lat=%s&lon=%s&apikey=%s&format=json", lat, lon, "UXkvS8HE05czYb76");
+            String apiKey = System.getenv("METEOBLUE_API_KEY");
+            if (apiKey == null || apiKey.isEmpty()) {
+                System.out.println("WARNING: METEOBLUE_API_KEY environment variable is not set!");
+                apiKey = ""; // Tránh null pointer, API phía server sẽ trả lỗi 4xx
+            }
+            String meteoblueUrl = String.format("https://my.meteoblue.com/packages/basic-day?lat=%s&lon=%s&apikey=%s&format=json", lat, lon, apiKey);
             System.out.println("--- METEOBLUE API REQUEST ---");
             System.out.println("URL: " + meteoblueUrl);
             
