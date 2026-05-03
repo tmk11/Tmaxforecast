@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tmax Weather Forecaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.3) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.2) 0, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(129, 140, 248, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+        }
+
+        .result-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .result-container.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .location-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .date-display {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .predicted-box {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(56, 189, 248, 0.2));
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.2);
+            animation: pulse-glow 2s infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.1); }
+            100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.4); }
+        }
+
+        .predicted-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #93c5fd; /* Light blue/yellow tint */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .predicted-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+
+        .sources-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        .source-group {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .source-title {
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+        }
+
+        .model-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .model-card:hover {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .model-name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .model-temp {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Seamless models specific highlight */
+        .model-card.seamless-card {
+            background: rgba(253, 224, 71, 0.05); /* Yellow/Gold slight tint */
+            border-color: rgba(253, 224, 71, 0.3);
+        }
+        
+        .model-card.seamless-card:hover {
+            background: rgba(253, 224, 71, 0.15);
+            border-color: rgba(253, 224, 71, 0.6);
+            box-shadow: 0 5px 15px rgba(253, 224, 71, 0.15);
+        }
+        
+        .model-card.seamless-card .model-name {
+            color: #fde047; /* Yellowish text for name */
+            font-weight: 600;
+        }
+
+        .model-card.seamless-card .model-temp {
+            color: #fef08a; /* Brighter yellow for temp */
+            text-shadow: 0 0 15px rgba(253, 224, 71, 0.5);
+        }
+        
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+        
+        .btn-text {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading .loader { display: block; }
+        .loading .btn-text { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>Tmax Forecast</h1>
+                <p>Find the highest temperature for any airport</p>
+            </div>
+
+            <form id="weatherForm">
+                <div class="form-group">
+                    <label for="airport">Mã sân bay (Airport Code)</label>
+                    <input type="text" id="airport" placeholder="Ví dụ: eddm, jfk, sin" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Ngày (Định dạng ddMMyyyy)</label>
+                    <input type="text" id="date" placeholder="Ví dụ: 25102024" required pattern="\d{8}" title="Vui lòng nhập 8 chữ số (ddMMyyyy)" autocomplete="off">
+                </div>
+
+                <button type="submit" id="submitBtn">
+                    <span class="btn-text">Tra cứu Nhiệt độ</span>
+                    <div class="loader"></div>
+                </button>
+            </form>
+
+            <div id="resultBox" class="result-container">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('weatherForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const airport = document.getElementById('airport').value.trim();
+            const date = document.getElementById('date').value.trim();
+            const btn = document.getElementById('submitBtn');
+            const resultBox = document.getElementById('resultBox');
+            
+            // UI Loading state
+            btn.classList.add('loading');
+            btn.disabled = true;
+            resultBox.classList.remove('show');
+            
+            try {
+                const response = await fetch(`/api/weather/tmax?airport=${encodeURIComponent(airport)}&date=${encodeURIComponent(date)}`);
+                const data = await response.json();
+                
+                resultBox.className = 'result-container'; // Reset classes
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Có lỗi xảy ra');
+                }
+                
+                let meteoblueModelsHtml = '';
+                let openMeteoModelsHtml = '';
+                let metarModelsHtml = '';
+
+                if (data.maxTemps) {
+                    for (const [model, temp] of Object.entries(data.maxTemps)) {
+                        const isSeamless = model.toLowerCase().includes('seamless');
+                        const cardClass = isSeamless ? 'model-card seamless-card' : 'model-card';
+                        
+                        const card = `
+                            <div class="${cardClass}">
+                                <div class="model-name" title="${model}">${model}</div>
+                                <div class="model-temp">${temp}°C</div>
+                            </div>
+                        `;
+                        if (model.toLowerCase().includes('meteoblue')) {
+                            meteoblueModelsHtml += card;
+                        } else if (model.toLowerCase().includes('metar')) {
+                            metarModelsHtml += card;
+                        } else {
+                            openMeteoModelsHtml += card;
+                        }
+                    }
+                }
+
+                let sourcesHtml = '<div class="sources-wrapper">';
+                
+                if (openMeteoModelsHtml) {
+                    sourcesHtml += `
+                    <div class="source-group">
+                        <div class="source-title">Open-Meteo</div>
+                        <div class="models-grid">${openMeteoModelsHtml}</div>
+                    </div>`;
+                }
+
+                if (meteoblueModelsHtml) {
+                    sourcesHtml += `
+                    <div class="source-group">
+                        <div class="source-title">Meteoblue</div>
+                        <div class="models-grid">${meteoblueModelsHtml}</div>
+                    </div>`;
+                }
+
+                if (metarModelsHtml) {
+                    sourcesHtml += `
+                    <div class="source-group">
+                        <div class="source-title">AviationWeather (METAR Real-time)</div>
+                        <div class="models-grid">${metarModelsHtml}</div>
+                    </div>`;
+                }
+                
+                sourcesHtml += '</div>';
+
+                let predictionHtml = '';
+                if (data.predictedMaxTemp) {
+                    predictionHtml = `
+                    <div class="predicted-box">
+                        <div class="predicted-label">🤖 Dự đoán Tmax (AI Consensus)</div>
+                        <div class="predicted-value">${data.predictedMaxTemp}°C</div>
+                    </div>`;
+                }
+
+                // Success UI
+                resultBox.innerHTML = `
+                    <div class="location-name">${data.location}</div>
+                    <div class="date-display">${data.date}</div>
+                    ${predictionHtml}
+                    ${sourcesHtml}
+                `;
+                
+                resultBox.classList.add('show');
+            } catch (error) {
+                // Error UI
+                resultBox.className = 'result-container error show';
+                resultBox.innerHTML = `
+                    <div style="color: #f87171; font-weight: 600; font-size: 1.1rem;">Lỗi tra cứu</div>
+                    <div style="color: #fca5a5; margin-top: 0.5rem; font-size: 0.95rem;">${error.message}</div>
+                `;
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
